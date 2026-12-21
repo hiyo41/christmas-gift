@@ -403,14 +403,21 @@
     const baseCx = rect.left + rect.width / 2 - noX;
     const baseCy = rect.top + rect.height / 2 - noY;
 
-    const pad = 16;
-    const reachX = Math.min(140, Math.max(60, window.innerWidth * 0.22));
+    // Keep the runaway button inside the card so it never gets clipped by the edge.
+    const cardRect = card.getBoundingClientRect();
+    const pad = 12;
+    const leftLimit = cardRect.left + pad + w / 2;
+    const rightLimit = cardRect.right - pad - w / 2;
+    const topLimit = cardRect.top + pad + h / 2;
+    const bottomLimit = cardRect.bottom - pad - h / 2;
+
+    const reachX = Math.max(46, Math.min(150, (rightLimit - leftLimit) * 0.36));
     const reachY = 72;
 
-    let minX = Math.max(pad + w / 2, baseCx - reachX) - baseCx;
-    let maxX = Math.min(window.innerWidth - pad - w / 2, baseCx + reachX) - baseCx;
-    let minY = Math.max(pad + h / 2, baseCy - reachY) - baseCy;
-    let maxY = Math.min(window.innerHeight - pad - h / 2, baseCy + reachY) - baseCy;
+    let minX = Math.max(leftLimit, baseCx - reachX) - baseCx;
+    let maxX = Math.min(rightLimit, baseCx + reachX) - baseCx;
+    let minY = Math.max(topLimit, baseCy - reachY) - baseCy;
+    let maxY = Math.min(bottomLimit, baseCy + reachY) - baseCy;
 
     if (minX > maxX) { minX = 0; maxX = 0; }
     if (minY > maxY) { minY = 0; maxY = 0; }
@@ -457,6 +464,14 @@
   let started = false;
   let skipTimer = null;
   let unboxTimers = [];
+
+  function setVideoVolume(value) {
+    try {
+      video.volume = value;
+    } catch (_) {
+      /* iOS ignores volume changes; sound follows the hardware volume there. */
+    }
+  }
 
   function primeVideo() {
     try {
@@ -528,7 +543,7 @@
     scare.hidden = false;
     video.currentTime = 0;
     video.muted = false;
-    video.volume = 1;
+    setVideoVolume(1);
 
     flash.classList.remove("is-on");
     void flash.offsetWidth;
@@ -554,7 +569,7 @@
     video.pause();
     video.currentTime = 0;
     video.muted = false;
-    video.volume = 1;
+    setVideoVolume(1);
 
     scare.hidden = true;
     skipBtn.classList.remove("is-visible");
@@ -575,7 +590,7 @@
 
   unmuteBtn.addEventListener("click", () => {
     video.muted = false;
-    video.volume = 1;
+    setVideoVolume(1);
     unmuteBtn.hidden = true;
     const p = video.play();
     if (p && typeof p.catch === "function") p.catch(() => {});
@@ -617,7 +632,7 @@
     scare.hidden = false;
     video.currentTime = 0;
     video.muted = false;
-    video.volume = 1;
+    setVideoVolume(1);
 
     const p = video.play();
     if (p && typeof p.catch === "function") {
